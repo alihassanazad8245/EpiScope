@@ -1,16 +1,42 @@
-# EpiScope
+<h1 align="center">
+  <img src="assets/logo.svg" width="60" height="60" alt=""><br>
+  EpiScope
+</h1>
 
-**How many people are infectious at the same time, and when does that number start falling?**
+<p align="center">
+  <strong>When will infections peak in a closed population?</strong><br>
+  Follow an outbreak day by day and compare Euler and Runge–Kutta on the same SIR model.
+</p>
 
-EpiScope is a Streamlit application for exploring this question in a closed population. Enter three starting counts, set transmission and recovery rates, and compare two hand-written numerical solutions of the same SIR equations. The default example opens with a completed 90-day run. No CSV, API key, account or network data source is required.
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="#a-90-day-experiment">Try an experiment</a> &nbsp;·&nbsp;
+  <a href="#numerical-methods">Numerical methods</a> &nbsp;·&nbsp;
+  <a href="#data-and-reports">Data and reports</a> &nbsp;·&nbsp;
+  <a href="#development">Development</a>
+</p>
 
-![EpiScope with 10,000 people and the infected curve peaking near day 38.5](Academic%20Related/Presentation/Simulator-light.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Academic%20Related/Presentation/Simulator-dark.png">
+    <img src="Academic%20Related/Presentation/Simulator-light.png" width="100%" alt="EpiScope simulator showing susceptible, infected and recovered curves for 10,000 people, with 3,008 active infections at the highest sample on day 38.5.">
+  </picture>
+</p>
 
-## Run locally
+<p align="center">
+  <strong>Default simulation</strong> &nbsp;·&nbsp; 10,000 people &nbsp;·&nbsp; 90 days &nbsp;·&nbsp; 181 samples<br>
+  <a href="Academic%20Related/Presentation/Simulator-light.png">Light view</a> &nbsp;·&nbsp;
+  <a href="Academic%20Related/Presentation/Simulator-dark.png">Dark view</a>
+</p>
 
-Use Python 3.12 or 3.14. Open a terminal in the folder containing `app.py`.
+## Quick start
 
-**Windows PowerShell**
+EpiScope opens with a completed simulation. Press **Play** to follow the curves, drag the time slider to inspect a day, or switch from **People** to **Percent**. You can start without a dataset, account or API key.
+
+Use **Python 3.12 or 3.14** and open a terminal in the folder containing [`app.py`](app.py).
+
+<details open>
+<summary><strong>Windows · PowerShell</strong></summary>
 
 ```powershell
 python -m venv .venv
@@ -18,9 +44,12 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -B -m streamlit run app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-After installation, double-click **Start EpiScope.cmd** to start another session when the server is stopped. It checks `.venv` before using Python on PATH.
+After the first setup, double-click [`Start EpiScope.cmd`](Start%20EpiScope.cmd) whenever the server is stopped.
 
-**macOS or Linux**
+</details>
+
+<details>
+<summary><strong>macOS and Linux · Terminal</strong></summary>
 
 ```bash
 python3 -m venv .venv
@@ -28,63 +57,153 @@ python3 -m venv .venv
 .venv/bin/python -B -m streamlit run app.py --server.address 127.0.0.1 --server.port 8502
 ```
 
-Open [the local simulator](http://127.0.0.1:8502/). Stop the server with Ctrl+C. If that port is busy, pick another port in the command and use the URL printed by Streamlit.
+</details>
 
-## A first experiment
+Open **[EpiScope on localhost](http://127.0.0.1:8502/)**. Press `Ctrl+C` in the terminal to stop the server. If port 8502 is busy, choose another port and open the address Streamlit prints.
 
-1. In **Simulator**, press **Reset**. The example starts with 10 people infected and 0 recovered out of 10,000. EpiScope calculates 9,990 susceptible. On smaller screens first open **Edit parameters**.
-2. Move the time slider or press play. Blue shows susceptible people, red shows active infections and green shows recoveries. **Percent** changes units. **Table → Peak row** locates the highest sampled infected count.
-3. Change only β from 0.30 to 0.18 and press **Run simulation**. The highest recorded value falls and moves later. The controls are editable drafts until a run succeeds.
-4. Reset and open **Numerical analysis**. Select **Gap only**, compare the two estimates on the same day and inspect the first update below the graph. **Step-size error** compares each method with a finer solution. **Peak & incidence** distinguishes active infections from all new infections during the run.
-5. **Export results** downloads a two-page PDF or full-precision simulation CSV. Both describe the last completed simulation. **Data & reports** analyzes a separate CSV.
+## A 90-day experiment
 
-| Experiment | Highest sampled I | Day | Active at day 90 |
-| --- | ---: | ---: | ---: |
-| RK4, β = 0.30 | 3,007.68 | 38.5 | 92.52 |
-| Euler, β = 0.30 | 3,066.52 | 39.5 | 91.56 |
-| RK4, β = 0.18 | 1,184.51 | 80.5 | 1,082.02 |
+**Can a smaller peak leave more people infected on day 90?** Change just the transmission rate to find out.
 
-All three use γ = 0.10 per day and a half-day step. The lower transmission example has more people still infected on day 90 because its peak occurs much later. A smaller peak need not imply a smaller count on every day.
+1. In **Simulator**, select **Reset**. The run starts with 9,990 susceptible people, 10 infected and 0 recovered. On a small screen, open **Edit parameters** first.
+2. Select **Table → Peak row**. The highest sampled count is 3,007.68 on day 38.5. The dashboard rounds that to 3,008.
+3. Change **Transmission rate (β)** from **0.30** to **0.18** and select **Run simulation**. Keep RK4, the half-day step and the recovery rate of 0.10 per day.
 
-## Model and inputs
+| Transmission rate | Highest sampled I | Day of maximum | Active on day 90 |
+| :--- | ---: | ---: | ---: |
+| β = 0.30 | 3,007.68 | 38.5 | 92.52 |
+| β = 0.18 | 1,184.51 | 80.5 | 1,082.02 |
 
-Each person belongs to one group. Susceptible people can become infected. Infected people can transmit the infection until they recover. Recovered people remain immune. The total stays fixed.
+The lower transmission rate moves the peak **42 days later**. By day 90, the first outbreak has been declining for more than seven weeks. The second has been declining for less than ten days.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="Academic%20Related/Presentation/Simulation-table.png"><img src="Academic%20Related/Presentation/Simulation-table.png" width="100%" alt="The highlighted day 38.5 row shows 3,007.68 active infections and a total population of 10,000."></a>
+      <br><strong>Find the highest sample</strong><br>
+      Inspect the counts on either side of the peak.
+    </td>
+    <td width="50%" valign="top">
+      <a href="Academic%20Related/Presentation/Reduced-transmission.png"><img src="Academic%20Related/Presentation/Reduced-transmission.png" width="100%" alt="With transmission at 0.18 per day, the infected curve peaks near the end of the 90-day window."></a>
+      <br><strong>Lower the transmission rate</strong><br>
+      Compare the new curve with the previous run.
+    </td>
+  </tr>
+</table>
+
+## The SIR model
+
+Each person belongs to one group at a time. The arrows show how many people per day move from one group to the next.
+
+```mermaid
+flowchart LR
+    S("S · Susceptible") -->|"βSI / N"| I("I · Infected")
+    I -->|"γI"| R("R · Recovered")
+    style S fill:#EAF1FF,stroke:#326FED,color:#153E93,stroke-width:2px
+    style I fill:#FFF0F2,stroke:#ED435C,color:#A31835,stroke-width:2px
+    style R fill:#E5F8F1,stroke:#0CA57D,color:#065E48,stroke-width:2px
+```
+
+The total population stays fixed at $S + I + R = N$. The infected group grows while new infections outpace recoveries. For $I > 0$ and $\beta > 0$, the two rates balance when $S = \gamma N / \beta$.
+
+<details>
+<summary><strong>Equations, assumptions and parameter ranges</strong></summary>
 
 $$
-\frac{dS}{dt}=-\beta\frac{SI}{N},\qquad
-\frac{dI}{dt}=\beta\frac{SI}{N}-\gamma I,\qquad
-\frac{dR}{dt}=\gamma I
+\begin{aligned}
+\frac{dS}{dt} &= -\beta \frac{SI}{N} \\
+\frac{dI}{dt} &= \phantom{-}\beta \frac{SI}{N} - \gamma I \\
+\frac{dR}{dt} &= \phantom{-}\gamma I
+\end{aligned}
 $$
 
-| Control | Meaning | Accepted values | Default |
-| --- | --- | --- | ---: |
-| Population N | All three groups combined | 1–10,000,000 | 10,000 |
-| Initial infected and recovered | Starting counts | Whole, nonnegative, sum at most N | 10 and 0 |
+| Input | Meaning | Accepted values | Default |
+| :--- | :--- | :--- | ---: |
+| Population N | Total across the three groups | 1–10,000,000 people | 10,000 |
+| Initial I and R | Infected and recovered at day zero | Whole, nonnegative counts with sum ≤ N | 10 and 0 |
 | β | Transmission coefficient per day | 0–1 | 0.30 |
-| γ | Recovery rate per day, mean infectious time 1/γ | 0.01–1 | 0.10 |
-| Duration | Last day to include | 1–365 whole days | 90 |
-| Step h | Days between computed samples | 1, 0.5, 0.25, 0.1 | 0.5 |
-| Solver | Method displayed in the simulator | Euler or RK4 | RK4 |
+| γ | Recovery rate per day | 0.01–1 | 0.10 |
+| Duration | Last day of the simulation | 1–365 whole days | 90 |
+| Step h | Days between samples | 1, 0.5, 0.25 or 0.1 | 0.5 |
+| Solver | Method shown in the simulator | Euler or RK4 | RK4 |
 
-`S(0) = N − I(0) − R(0)`. For 500 people with 5 infected and 15 recovered, S starts at 480. The default population is a teaching example in which 100 people represent 1%. The model uses continuous counts. It keeps full precision during calculation and rounds displayed values independently.
+EpiScope computes $S(0) = N - I(0) - R(0)$. At the default rates, the mean infectious period is $1/\gamma = 10$ days and the basic reproduction number is $R_0 = \beta/\gamma = 3$. The model uses continuous counts and rounds each displayed value independently.
 
-## How the numerical checks work
+The [classical SIR model](https://doi.org/10.1098/rspa.1927.0118) assumes uniform mixing, constant rates and lasting immunity. Births, deaths and migration are outside this model. An [invalid starting population](Academic%20Related/Presentation/Invalid-input.png) disables the run button and leaves the last completed results on screen.
 
-| Calculation | Interpretation |
-| --- | --- |
-| Forward Euler and classical RK4 | Euler advances all three groups using the starting slope. RK4 combines four vector slopes with weights 1, 2, 2, 1 divided by 6. Both implementations are in [numerical_methods.py](core/numerical_methods.py). |
-| Same-day gap | Absolute difference between infected counts at the same time. At day 29.5 the default gap reaches 225.19 people. It does not measure either solver’s error on its own. |
-| Step refinement | Root mean square error in I for h, h/2 and h/4 relative to RK4 at h/16. Every row uses the original sample times, including day zero. The reference is approximate. |
-| Interpolation and bisection | For positive I, growth changes sign at S = γN/β. When there is a crossing, bisect a linear segment of S. The default estimate is day 38.358. The largest grid sample occurs at day 38.5. |
-| Finite differences | Estimate the net change of active infections in people per day. Endpoints use one-sided estimates. Two rows give one common secant slope. |
-| New infections | S(0) − S(T) excludes the initially infected. A trapezoidal integral of βSI/N provides a separate check. Coarse sampling can overestimate the integral. |
-| Conservation | Track the largest absolute deviation of S + I + R from N. A small deviation alone cannot establish accuracy. |
+</details>
 
-The [analysis module](core/analysis.py) handles no initial infection, no growth phase and a window ending before a peak. Extend the duration for a rising curve. The label **Pending** means the peak has not been observed in this window.
+## Numerical methods
 
-## CSV data
+Reset the simulator and open **Numerical analysis**. Both [Python solvers](core/numerical_methods.py) advance all three groups together. **Forward Euler** uses the slope at the start of each step. **Fourth-order Runge–Kutta (RK4)** combines four slopes with weights 1, 2, 2 and 1, then divides by six.
 
-Select **Load sample** for the [synthetic example](data/sample_sir_observations.csv) or **Choose CSV** for your own aggregate observations. The sample has 61 daily rows from a separate RK4 simulation with 25 initially infected, β = 0.32 and γ = 0.10. Its highest sampled count is 3,247 on day 31. Recreate it with `python -m data.dataset_generator` in the environment. This rewrites just the bundled example.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="Academic%20Related/Presentation/Euler-and-RK4.png"><img src="Academic%20Related/Presentation/Euler-and-RK4.png" width="100%" alt="Euler and RK4 infection curves with a gap of 225.19 people on day 29.5."></a>
+      <br><strong>Where do the solvers disagree?</strong><br>
+      The largest gap is 225.19 people on day 29.5. Euler reaches its highest sample one day later than RK4.
+    </td>
+    <td width="50%" valign="top">
+      <a href="Academic%20Related/Presentation/Peak-and-incidence.png"><img src="Academic%20Related/Presentation/Peak-and-incidence.png" width="100%" alt="The rate of change in active cases crosses zero between days 38 and 38.5."></a>
+      <br><strong>When does growth stop?</strong><br>
+      Linear interpolation and bisection put the turning point near day 38.358, between two samples.
+    </td>
+  </tr>
+</table>
+
+### What happens when the step gets smaller?
+
+The gap between two curves tells us how much they disagree. To check accuracy, EpiScope compares each method with a finer RK4 run at $h/16$. It computes the root mean square error (RMSE) in active infections at the same 181 times. The reference is itself an approximation.
+
+| Step in days | Steps | Euler RMSE in people | RK4 RMSE in people |
+| ---: | ---: | ---: | ---: |
+| 0.500 | 180 | 98.2709 | 0.0012821 |
+| 0.250 | 360 | 49.1176 | 0.00008321 |
+| 0.125 | 720 | 24.5506 | 0.000005281 |
+
+In this run, halving the step from 0.5 to 0.25 days reduces Euler’s error by a factor of **2** and RK4’s by **15.41**.
+
+<details>
+<summary><strong>View the step-size experiment and numerical checks</strong></summary>
+
+[![Step-size error table and the change in RMSE when the step is halved](Academic%20Related/Presentation/Step-size-error.png)](Academic%20Related/Presentation/Step-size-error.png)
+
+| Check | How to read it |
+| :--- | :--- |
+| Highest sample | With a half-day step, Euler gives 3,066.52 on day 39.5 and RK4 gives 3,007.68 on day 38.5. **Pending** means the curve is still rising at the end of the run. |
+| Net change in I | Finite differences estimate the daily change in active infections. The endpoints use one-sided estimates. |
+| New infections | $S(0) - S(T)$ excludes the initial cases. Trapezoidal integration of the infection rate gives a separate check that can overshoot on a coarse grid. |
+| Population balance | The program tracks the largest deviation of $S + I + R$ from $N$. A solver can conserve population and still misplace the peak. |
+
+See [`core/analysis.py`](core/analysis.py) for the calculations and special cases, including zero initial infections.
+
+</details>
+
+## Data and reports
+
+**Data & reports** keeps uploaded observations separate from the simulator. Choose **Load sample** to examine the [synthetic CSV](data/sample_sir_observations.csv), or **Choose CSV** to inspect your own aggregate counts. Uploads stay in the server session and never change the simulation parameters.
+
+<p align="center">
+  <a href="Academic%20Related/Presentation/Data-and-reports.png"><img src="Academic%20Related/Presentation/Data-and-reports.png" width="100%" alt="Data and reports screen with a CSV upload area on the left and PDF and CSV downloads for the last simulation on the right."></a>
+</p>
+
+| Download | Contents |
+| :--- | :--- |
+| **Simulation PDF** | Two pages with the inputs, population curves, solver comparison, numerical checks and assumptions. |
+| **Simulation CSV** | Full-precision values for every time step in the last completed run. You can upload it directly. |
+| **Processed CSV** | Uploaded rows with an extra `net_infected_change_per_day` column. Remove that column before importing again. |
+
+<details>
+<summary><strong>Inspect the synthetic example and CSV format</strong></summary>
+
+The sample comes from a separate RK4 run with 25 initial infections, β = 0.32 and γ = 0.10. Its 61 daily snapshots reach a high of **3,247 active infections on day 31**. Run `python -m data.dataset_generator` from the project root to regenerate the sample file.
+
+[![Synthetic observations with three population curves, a peak on day 31 and a table of daily counts](Academic%20Related/Presentation/Synthetic-observations.png)](Academic%20Related/Presentation/Synthetic-observations.png)
+
+The area under the infected curve measures **infected person-days**. One person infected for two days contributes two person-days. The trapezoidal estimate for this sample is 88,529.5 person-days.
+
+Use these four columns in this order. The three rows below illustrate irregular time intervals.
 
 ```csv
 day,susceptible,infected,recovered
@@ -93,35 +212,62 @@ day,susceptible,infected,recovered
 2.5,981,15,4
 ```
 
-- Use four columns in this order, UTF-8, comma separators and 2–10,000 complete rows up to 1,000,000 bytes. Leading metadata lines can start with `#`.
-- Values must be finite and between 0 and 10 billion. Days must increase by at least 0.000001. Population totals must be at least one and constant within `max(0.000001, 1e-10 × N)`.
-- Supply active infected counts at each time. Daily new cases or cumulative reports alone cannot supply these compartments. Rising S, falling R or a return of I after zero trigger a compatibility warning.
-- Uploaded records are processed in server session memory. Use **Clear** to remove the analysis. The file never changes the simulation or estimates β and γ. Use aggregate, non-identifying data only.
-- Trapezoids under the uploaded **I** curve measure infected **person-days**. One person infected for two days contributes two person-days. Unequal spacing is supported. Short noisy intervals can distort slope estimates.
-- **Processed CSV** adds `net_infected_change_per_day`. Remove that column before reimport. The four-column simulation export can be uploaded directly.
+- Supply active infections at each time. Daily new cases and cumulative cases measure different quantities. Use aggregate, non-identifying data.
+- Use UTF-8, comma separators and 2–10,000 complete rows up to 1,000,000 bytes. Optional metadata lines before the header can start with `#`.
+- Values must be finite and between 0 and 10 billion. Days must increase by at least 0.000001. The population must be at least one and stay constant within `max(0.000001, 1e-10 × N)`.
+- Rising S, falling R or a return of I after zero trigger a warning. Very short intervals can amplify noise in the estimated rate of change.
+- Choose **Clear** to remove the uploaded analysis. EpiScope does not fit β or γ to uploaded data.
 
-## Repository map
+</details>
 
-| Location | Purpose |
-| --- | --- |
-| [app.py](app.py) | Streamlit entry point, session events and bounded simulation cache |
-| [core](core/) | SIR model, solvers, numerical analysis and in-memory ReportLab PDF |
-| [assets](assets/) | JavaScript and SVG charts, responsive CSS, local fonts and icons |
-| [data](data/) | CSV validation, export, sample generation and the example file |
-| [tests](tests/) | Python regression tests and optional Chrome workflow |
-| [.streamlit](.streamlit/) | Theme and local server defaults |
-| `Academic Related/` | Local course submission. Only the interface screenshot used above is intended for the public repository. |
+## Development
 
-## Verification and deployment
+| Location | Responsibility |
+| :--- | :--- |
+| [`app.py`](app.py) | Streamlit entry point, session state and simulation cache |
+| [`core/`](core/) | SIR equations, numerical solvers, error analysis and ReportLab PDF generation |
+| [`assets/`](assets/) | JavaScript controls, SVG charts, responsive styles, icons and fonts |
+| [`data/`](data/) | CSV validation, export and reproducible sample generation |
+| [`tests/`](tests/) | Python regression tests and the optional Chrome workflow |
+| [`.streamlit/`](.streamlit/) | Theme and server defaults |
+| [`Academic Related/Presentation/`](Academic%20Related/Presentation/) | Application screenshots used in this walkthrough |
 
-Install `requirements-dev.txt` in the same environment and run `python -B -m pytest -p no:cacheprovider -q`. On Windows substitute `.\.venv\Scripts\python.exe` for `python` if the environment is inactive. The tests cover numerical results, model boundaries, conservation, exported data and PDF content.
+<details>
+<summary><strong>Run the Python and browser tests</strong></summary>
 
-The optional end-to-end test requires a running local server, Chrome, Node.js and Playwright. Use `npm install --no-save --package-lock=false playwright` followed by `node tests/browser.cjs`. Set `EPISCOPE_URL` if the server uses a different address. Node.js is only needed for this test.
+With the virtual environment active, install the [test dependencies](requirements-dev.txt) and run the Python suite. It covers solver accuracy, conservation, boundary cases, CSV validation and PDF output.
 
-For a public repository, use the folder containing `app.py` as the root. Review staged paths before publishing. Keep the private coursework and enrollment details local. Dragging an entire folder into a web upload may bypass ignore rules. Keep both asset licenses and the sample CSV. On [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select the repository and `app.py` with Python 3.12. No application secrets are needed.
+```bash
+python -m pip install -r requirements-dev.txt
+python -B -m pytest -p no:cacheprovider -q
+```
 
-## Scope and acknowledgements
+To use the virtual environment without activating it, replace `python` with `.\.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS and Linux.
 
-EpiScope was developed for Numerical Analysis Lab, Project 13, at Bahria University Karachi Campus. The [classical epidemic model](https://doi.org/10.1098/rspa.1927.0118) assumes a fixed population, homogeneous mixing, constant rates and lasting immunity. The application excludes births, deaths, migration, hospitalization and changing interventions. It supports numerical experiments and cannot predict clinical outcomes.
+For the optional [browser checks](tests/browser.cjs), start the simulator, then open a second terminal in the project root. This step requires Chrome, Node.js and Playwright.
 
-The interface uses a [Streamlit component](https://docs.streamlit.io/develop/api-reference/custom-components/st.components.v2.component), locally bundled [Inter](assets/Inter-LICENSE.txt) and [Lucide](assets/Lucide-LICENSE.txt) assets. Runtime dependencies are pinned in [requirements.txt](requirements.txt).
+```bash
+npm install --no-save --package-lock=false playwright
+node tests/browser.cjs
+```
+
+Set `EPISCOPE_URL` if the local server uses an address other than `http://127.0.0.1:8502`.
+
+</details>
+
+<details>
+<summary><strong>Deploy on Streamlit Community Cloud</strong></summary>
+
+In [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select the repository and branch containing the app. Set the main file to `app.py` and choose Python 3.12. The [runtime dependencies](requirements.txt) install from the repository root. No application secrets are required.
+
+Keep the assets, their licenses and the sample CSV with the app. Review staged files before publishing to keep personal coursework and enrollment details private.
+
+</details>
+
+## Academic context
+
+EpiScope was developed for **Numerical Analysis Lab · Project 13** at **Bahria University Karachi Campus**. It explores how numerical choices affect estimates of infection spread in a closed population. The examples are synthetic and cannot predict clinical outcomes.
+
+The interface uses a [Streamlit component](https://docs.streamlit.io/develop/api-reference/custom-components/st.components.v2.component) with locally bundled [Inter](assets/Inter-LICENSE.txt) type and [Lucide](assets/Lucide-LICENSE.txt) icons.
+
+<p align="center"><a href="#quick-start">Run EpiScope</a> &nbsp;·&nbsp; <a href="#the-sir-model">Review the model</a> &nbsp;·&nbsp; <a href="Academic%20Related/Presentation/">Browse screenshots</a></p>

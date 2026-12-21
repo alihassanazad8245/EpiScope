@@ -10,6 +10,7 @@ from core.report_generator import generate_pdf_report
 
 BASE = Path(__file__).resolve().parent
 ASSETS = BASE / "assets"
+PRESENTATION = BASE / "Academic Related" / "Presentation" / "EpiScope-Project-Presentation.mp4"
 
 
 def read(path):
@@ -35,15 +36,36 @@ def scenario(params):
     return run
 
 
+@st.dialog("Project presentation", width="large")
+def show_presentation():
+    # Keep the full MP4 out of the simulator's component data and initial page load.
+    if not PRESENTATION.is_file() or PRESENTATION.stat().st_size < 1024:
+        st.warning(
+            "The presentation file is missing from this deployment. "
+            "You can still read the Model guide."
+        )
+        return
+    captions = PRESENTATION.with_suffix(".srt")
+    st.video(
+        PRESENTATION,
+        subtitles={"English": captions} if captions.is_file() else None,
+        autoplay=True,
+        alt="An EpiScope simulation compares infection peaks and the Euler and RK4 methods.",
+    )
+
+
 def apply_event():
     # Triggers are transient. Uploads only live in the current session.
     state = st.session_state
     event = state.lab.event
-    state.revision += 1
-    state.failure = None
     if not isinstance(event, dict):
         return
     action = event.get("action")
+    if action == "watch":
+        state.watch_presentation = True
+        return
+    state.revision += 1
+    state.failure = None
     try:
         if action == "run":
             params = event.get("params")
@@ -65,7 +87,7 @@ if "run" not in st.session_state:
         run=scenario(DEFAULT), upload=None, failure=None, revision=0
     )
 
-# Only the outer page gutters and bundled font are global. Other styles are isolated.
+# The native player sits outside the simulator's isolated component styles.
 font = encode((ASSETS / "inter.woff2").read_bytes())
 st.html(
     """<style>
@@ -75,6 +97,22 @@ st.html(
 [data-testid="stMainBlockContainer"]{padding:0;max-width:none}
 [data-testid="stHeader"]{display:none}
 [data-testid="stMainBlockContainer"]>div{gap:0}
+/* Fit the complete 16:9 frame and the controls on short and wide screens. */
+[data-testid="stDialog"]:has(video){
+  padding:12px;background:#080e26aa;backdrop-filter:blur(4px)
+}
+[data-testid="stDialog"]>div:has(video){
+  width:min(1280px, (100dvh - 104px) * 16 / 9 + 24px);
+  max-width:100%;margin:auto;background:#14192e;border-radius:16px
+}
+[role="dialog"]:has(video)>h2{padding:15px 54px 15px 18px}
+[role="dialog"]:has(video)>h2 p{font:650 17px/1.5 EpiInter,sans-serif;color:#f7f8ff}
+[role="dialog"]:has(video)>button{
+  color:#f7f8ff;top:8px;right:10px;width:40px;height:40px;border-radius:50%
+}
+[role="dialog"]:has(video)>button:hover{background:#343b5d}
+[role="dialog"]:has(video)>div{padding:0 12px 12px}
+[role="dialog"] video{aspect-ratio:16/9;background:black}
 </style>"""
 )
 
@@ -105,3 +143,10 @@ lab(
         "rev": ss.revision,
     },
 )
+
+# Consume a shared link once so running a simulation won't reopen the player.
+if st.query_params.get("watch") == "presentation":
+    del st.query_params["watch"]
+    ss.watch_presentation = True
+if ss.pop("watch_presentation", False):
+    show_presentation()

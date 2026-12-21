@@ -942,6 +942,46 @@ dialog::backdrop {
 dialog ul {
   padding-left: 18px;
 }
+#watch {
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  gap: 12px;
+  border: 1px solid color-mix(in srgb, var(--violet) 22%, var(--paper));
+  border-radius: 13px;
+  background: linear-gradient(110deg, var(--violetbg), var(--bluebg));
+  text-align: left;
+  color: var(--violet);
+}
+#watch:hover {
+  border-color: var(--violet);
+}
+.film-play {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 3px 9px #3928a126;
+}
+.film-play svg {
+  fill: currentColor;
+}
+#watch strong {
+  font-weight: 650;
+  text-wrap: balance;
+}
+#watch small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  color: var(--body);
+}
+#watch > .ico {
+  margin-left: auto;
+}
 .flow {
   margin: 16px 0;
 }

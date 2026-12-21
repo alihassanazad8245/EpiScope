@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://episcope.streamlit.app/?watch=presentation"><strong>▶ Watch the full project presentation</strong></a> &nbsp; 2:47 · English captions<br>
+  <a href="https://episcope.streamlit.app/">Open the simulator</a> &nbsp;·&nbsp;
+  <a href="Academic%20Related/Presentation/EpiScope-Project-Presentation.mp4?raw=true">Download the MP4 (75 MiB)</a>
+</p>
+
+<p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
   <a href="#a-90-day-experiment">Try an experiment</a> &nbsp;·&nbsp;
   <a href="#numerical-methods">Numerical methods</a> &nbsp;·&nbsp;
@@ -32,6 +38,8 @@
 ## Quick start
 
 EpiScope opens with a completed simulation. Press **Play** to follow the curves, drag the time slider to inspect a day, or switch from **People** to **Percent**. You can start without a dataset, account or API key.
+
+To watch the walkthrough inside the app, select **Model guide → Watch the project presentation**. If your browser pauses the video, press **Play** in the player. Close the player to return to your simulation.
 
 Use **Python 3.12 or 3.14** and open a terminal in the folder containing [`app.py`](app.py).
 
@@ -230,7 +238,7 @@ day,susceptible,infected,recovered
 | [`data/`](data/) | CSV validation, export and reproducible sample generation |
 | [`tests/`](tests/) | Python regression tests and the optional Chrome workflow |
 | [`.streamlit/`](.streamlit/) | Theme and server defaults |
-| [`Academic Related/Presentation/`](Academic%20Related/Presentation/) | Application screenshots used in this walkthrough |
+| [`Academic Related/Presentation/`](Academic%20Related/Presentation/) | Application screenshots, [full presentation](Academic%20Related/Presentation/EpiScope-Project-Presentation.mp4) and [English captions](Academic%20Related/Presentation/EpiScope-Project-Presentation.srt) |
 
 <details>
 <summary><strong>Run the Python and browser tests</strong></summary>
@@ -261,6 +269,8 @@ Set `EPISCOPE_URL` if the local server uses an address other than `http://127.0.
 In [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select the repository and branch containing the app. Set the main file to `app.py` and choose Python 3.12. The [runtime dependencies](requirements.txt) install from the repository root. No application secrets are required.
 
 Keep the assets, their licenses and the sample CSV with the app. Review staged files before publishing to keep personal coursework and enrollment details private.
+
+Keep `EpiScope-Project-Presentation.mp4` and its matching `.srt` file in `Academic Related/Presentation/`. Push the video with Git because it exceeds GitHub's browser upload limit. Add `?watch=presentation` to the app URL to open the player directly.
 
 </details>
 

@@ -15,6 +15,10 @@ async function main() {
     });
     const problems = [];
     page.on("pageerror", (e) => problems.push(e.message));
+    let requestedMovie = false;
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.endsWith(".mp4")) requestedMovie = true;
+    });
     page.setDefaultTimeout(45000);
     const find = (s) => page.locator(s);
     const click = (s) => find(s).click();
@@ -43,7 +47,8 @@ async function main() {
       assert.ok(excess <= 1, "Horizontal overflow at " + width + " px");
       assert.doesNotMatch(await read("#scope"), /NaN|undefined|Infinity/);
     };
-    await page.goto(process.env.EPISCOPE_URL || "http://127.0.0.1:8502");
+    const url = new URL(process.env.EPISCOPE_URL || "http://127.0.0.1:8502");
+    await page.goto(url.href);
     await ready();
     assert.match(await read(".stats"), /3,008/);
     await click("#theme");
@@ -65,6 +70,26 @@ async function main() {
     await click("#help");
     await find("dialog[open]").waitFor();
     await click("#close");
+    await click("#help");
+    assert.equal(requestedMovie, false, "The guide should load the MP4 only on demand");
+    const day = await read("#day");
+    await find("#watch").press("Enter");
+    const film = find('[role="dialog"] video');
+    await film.waitFor();
+    await page.waitForFunction(() => {
+      const video = document.querySelector("video");
+      return video?.currentTime > 0 && video.textTracks[0]?.cues?.length > 0;
+    });
+    assert.equal(await film.evaluate((v) => Math.round(v.duration)), 167);
+    assert.equal(await film.evaluate((v) => v.textTracks[0].label), "English");
+    await film.evaluate((v) => (v.currentTime = 100));
+    await page.waitForFunction(() => {
+      const video = document.querySelector("video");
+      return !video.seeking && video.currentTime >= 100 && video.readyState >= 2;
+    });
+    await page.keyboard.press("Escape");
+    await film.waitFor({ state: "detached" });
+    assert.equal(await read("#day"), day);
     await click("#tableview");
     assert.match(await read("#samples table"), /9,990/);
     await click("#jumphigh");
@@ -198,6 +223,19 @@ async function main() {
     await click('[data-tab="2"]');
     assert.match(await read(".applied .warn"), /integral exceeds/);
     assert.match(await read(".applied"), /1 new infections/);
+    // The README link should open the player directly, even on a narrow screen.
+    url.searchParams.set("watch", "presentation");
+    await page.setViewportSize({ width: 375, height: 755 });
+    await page.goto(url.href);
+    await film.waitFor();
+    await page.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
+    const box = await film.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 375 && box.y + box.height <= 755);
+    await click('[role="dialog"] button[aria-label="Close"]');
+    await film.waitFor({ state: "detached" });
+    await click("#edit");
+    await submit("#reset");
+    assert.equal(await film.count(), 0);
     assert.deepEqual(problems, []);
     console.log("Browser checks passed");
   } finally {

@@ -358,6 +358,11 @@ function guide(data) {
   let r = data.run;
   return `<dialog id="guide" aria-label="SIR model guide"><div class="between"><h2>How the SIR model works</h2>${square("close", "Close guide", "x")}</div>
  <p>The population N stays fixed. Each person belongs to one group at a time.</p>
+ <button type="button" id="watch" aria-haspopup="dialog">
+   <span class="film-play">${icon("play", 17)}</span>
+   <span><strong>Watch the project presentation</strong><small>2:47 · English captions</small></span>
+   ${icon("chevron-right", 18)}
+ </button>
 <h3>Where do the numbers come from?</h3>
 <p>The example starts with 10,000 people, 10 infected and 0 recovered. That leaves 9,990 susceptible. Under Parameters, enter your own three counts and choose Run simulation. The model calculates every later row from the starting counts and rates.</p>
 <p>Data &amp; reports lets you inspect a separate CSV. Loading a file leaves your parameters and simulation unchanged.</p>
@@ -772,6 +777,10 @@ export default function ({ parentElement, data, setTriggerValue }) {
     });
     on("help", () => get("guide").showModal());
     on("close", () => get("guide").close());
+    on("watch", () => {
+      get("guide").close();
+      setTriggerValue("event", { action: "watch" });
+    });
     const menu = (show) => {
       get("downloads").hidden = !show;
       get("export").setAttribute("aria-expanded", show);

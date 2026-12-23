@@ -240,40 +240,6 @@ day,susceptible,infected,recovered
 | [`.streamlit/`](.streamlit/) | Theme and server defaults |
 | [`Academic Related/Presentation/`](Academic%20Related/Presentation/) | Application screenshots, [full presentation](Academic%20Related/Presentation/EpiScope-Project-Presentation.mp4) and [English captions](Academic%20Related/Presentation/EpiScope-Project-Presentation.srt) |
 
-<details>
-<summary><strong>Run the Python and browser tests</strong></summary>
-
-With the virtual environment active, install the [test dependencies](requirements-dev.txt) and run the Python suite. It covers solver accuracy, conservation, boundary cases, CSV validation and PDF output.
-
-```bash
-python -m pip install -r requirements-dev.txt
-python -B -m pytest -p no:cacheprovider -q
-```
-
-To use the virtual environment without activating it, replace `python` with `.\.venv\Scripts\python.exe` on Windows or `.venv/bin/python` on macOS and Linux.
-
-For the optional [browser checks](tests/browser.cjs), start the simulator, then open a second terminal in the project root. This step requires Chrome, Node.js and Playwright.
-
-```bash
-npm install --no-save --package-lock=false playwright
-node tests/browser.cjs
-```
-
-Set `EPISCOPE_URL` if the local server uses an address other than `http://127.0.0.1:8502`.
-
-</details>
-
-<details>
-<summary><strong>Deploy on Streamlit Community Cloud</strong></summary>
-
-In [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select the repository and branch containing the app. Set the main file to `app.py` and choose Python 3.12. The [runtime dependencies](requirements.txt) install from the repository root. No application secrets are required.
-
-Keep the assets, their licenses and the sample CSV with the app. Review staged files before publishing to keep personal coursework and enrollment details private.
-
-Keep `EpiScope-Project-Presentation.mp4` and its matching `.srt` file in `Academic Related/Presentation/`. Push the video with Git because it exceeds GitHub's browser upload limit. Add `?watch=presentation` to the app URL to open the player directly.
-
-</details>
-
 ## Academic context
 
 EpiScope was developed for **Numerical Analysis Lab · Project 13** at **Bahria University Karachi Campus**. It explores how numerical choices affect estimates of infection spread in a closed population. The examples are synthetic and cannot predict clinical outcomes.
